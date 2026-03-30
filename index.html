@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>🎮 小二國文遊戲樂園</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#f0e6ff;min-height:100vh;overflow-x:hidden;}
+:root{
+  --orange:#FF6B35;--blue:#4ECDC4;--purple:#A855F7;--green:#22C55E;
+  --pink:#EC4899;--yellow:#FFD93D;--red:#EF4444;--dark:#1e1b4b;
+}
+
+/* ====== HEADER ====== */
+#app-header{
+  background:linear-gradient(135deg,#6d28d9,#a855f7,#ec4899);
+  color:#fff;padding:14px 20px;display:flex;align-items:center;
+  justify-content:space-between;flex-wrap:wrap;gap:8px;
+  box-shadow:0 4px 16px rgba(0,0,0,0.25);position:sticky;top:0;z-index:100;
+}
+#app-header h1{font-size:1.5rem;text-shadow:1px 2px 4px rgba(0,0,0,0.3);}
+#star-counter{background:rgba(255,255,255,0.2);border-radius:20px;
+  padding:6px 16px;font-size:1.1rem;font-weight:bold;}
+#back-btn{display:none;background:rgba(255,255,255,0.25);border:2px solid #fff;
+  color:#fff;padding:6px 16px;border-radius:12px;cursor:pointer;font-size:1rem;
+  transition:background 0.2s;}
+#back-btn:hover{background:rgba(255,255,255,0.4);}
+
+/* ====== HOME SCREEN ====== */
+#home-screen{max-width:900px;margin:0 auto;padding:24px 16px;}
+.game-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:20px;margin-top:16px;}
+.game-card{
+  background:#fff;border-radius:20px;padding:24px 20px;cursor:pointer;
+  box-shadow:0 4px 16px rgba(0,0,0,0.12);transition:transform 0.2s,box-shadow 0.2s;
+  border:3px solid transparent;text-align:center;
+}
+.game-card:hover{transform:translateY(-6px);box-shadow:0 10px 28px rgba(0,0,0,0.18);}
+.game-card .card-emoji{font-size:3rem;margin-bottom:8px;}
+.game-card h2{font-size:1.2rem;color:var(--dark);margin-bottom:6px;}
+.game-card p{font-size:0.9rem;color:#666;line-height:1.4;}
+.card-c1{border-color:var(--orange);} .card-c1 .card-emoji{}
+.card-c2{border-color:var(--blue);}
+.card-c3{border-color:var(--green);}
+.card-c4{border-color:var(--pink);}
+.card-c5{border-color:var(--purple);}
+.card-c6{border-color:var(--yellow);}
+
+/* ====== GAME SCREENS ====== */
+.game-screen{display:none;max-width:860px;margin:0 auto;padding:20px 16px;}
+.game-screen.active{display:block;}
+.game-title-bar{text-align:center;margin-bottom:18px;}
+.game-title-bar h2{font-size:1.6rem;color:var(--dark);}
+.score-badge{display:inline-block;background:var(--purple);color:#fff;
+  border-radius:20px;padding:4px 18px;font-size:1rem;margin-top:6px;}
+
+/* COMMON BUTTON */
+.btn{display:inline-block;border:none;cursor:pointer;border-radius:16px;
+  font-size:1.1rem;padding:12px 28px;font-weight:bold;transition:transform 0.15s,filter 0.15s;}
+.btn:hover{filter:brightness(1.1);transform:scale(1.04);}
+.btn:active{transform:scale(0.97);}
+.btn-orange{background:var(--orange);color:#fff;}
+.btn-blue{background:var(--blue);color:#fff;}
+.btn-green{background:var(--green);color:#fff;}
+.btn-purple{background:var(--purple);color:#fff;}
+.btn-pink{background:var(--pink);color:#fff;}
+.btn-yellow{background:var(--yellow);color:#333;}
+.btn-red{background:var(--red);color:#fff;}
+.btn-gray{background:#d1d5db;color:#333;}
+
+/* RESULT / FINAL SCREEN */
+.final-box{background:#fff;border-radius:24px;padding:32px;text-align:center;
+  box-shadow:0 6px 24px rgba(0,0,0,0.13);max-width:480px;margin:0 auto;}
+.final-box h3{font-size:1.8rem;color:var(--dark);margin-bottom:12px;}
+.stars-display{font-size:3rem;margin:12px 0;}
+.final-score{font-size:1.4rem;color:var(--purple);font-weight:bold;margin-bottom:20px;}
+
+/* FEEDBACK OVERLAY */
+#feedback-overlay{
+  position:fixed;top:0;left:0;right:0;bottom:0;
+  display:none;align-items:center;justify-content:center;z-index:200;
+  font-size:3rem;font-weight:bold;pointer-events:none;
+}
+#feedback-overlay.show{display:flex;animation:feedPop 0.6s ease;}
+@keyframes feedPop{0%{opacity:0;transform:scale(0.5);}50%{opacity:1;transform:scale(1.2);}100%{opacity:1;transform:scale(1);}}
+
+/* ====== GAME 1 FLASHCARD ====== */
+#g1-card{background:#fff;border-radius:24px;padding:32px 24px;text-align:center;
+  box-shadow:0 4px 20px rgba(0,0,0,0.12);margin-bottom:16px;}
+#g1-char{font-size:7rem;line-height:1.1;color:var(--dark);}
+#g1-hint{font-size:1.1rem;color:#888;margin-top:4px;}
+#g1-timer-wrap{background:#e5e7eb;border-radius:20px;height:14px;margin-bottom:14px;overflow:hidden;}
+#g1-timer-bar{height:100%;background:var(--green);border-radius:20px;
+  transition:width 1s linear,background 0.5s;}
+#g1-choices{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;}
+.g1-btn{background:#f3f4f6;color:var(--dark);border:3px solid #e5e7eb;
+  border-radius:16px;padding:16px;font-size:1.6rem;cursor:pointer;transition:all 0.2s;}
+.g1-btn:hover{background:#e0e7ff;border-color:var(--purple);}
+.g1-btn.correct{background:#d1fae5;border-color:var(--green)!important;animation:flashGreen 0.4s;}
+.g1-btn.wrong{background:#fee2e2;border-color:var(--red)!important;animation:flashRed 0.4s;}
+@keyframes flashGreen{0%,100%{background:#d1fae5;}50%{background:#6ee7b7;}}
+@keyframes flashRed{0%,100%{background:#fee2e2;}50%{background:#fca5a5;}}
+#g1-progress{text-align:center;color:#666;font-size:0.95rem;}
+
+/* ====== GAME 2 ZHUYIN ====== */
+#g2-emoji{font-size:5rem;text-align:center;margin-bottom:8px;}
+#g2-hint{font-size:1.2rem;text-align:center;color:#555;margin-bottom:16px;}
+#g2-answer-area{
+  min-height:64px;background:#f9fafb;border:3px dashed #a855f7;
+  border-radius:16px;display:flex;align-items:center;justify-content:center;
+  flex-wrap:wrap;gap:8px;padding:10px;margin-bottom:16px;cursor:pointer;
+}
+#g2-answer-area span{font-size:2rem;background:var(--purple);color:#fff;
+  border-radius:10px;padding:6px 14px;}
+#g2-answer-label{font-size:0.9rem;color:#999;margin-top:4px;}
+#g2-tiles{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:16px;}
+.g2-tile{font-size:2rem;background:#fff;border:3px solid var(--blue);
+  color:var(--dark);border-radius:12px;padding:8px 18px;cursor:pointer;
+  transition:transform 0.15s,background 0.15s;user-select:none;}
+.g2-tile:hover{background:#e0f7fa;transform:scale(1.08);}
+.g2-tile.used{opacity:0.3;pointer-events:none;}
+#g2-controls{text-align:center;display:flex;gap:12px;justify-content:center;}
+
+/* ====== GAME 3 BINGO ====== */
+#g3-wrap{display:flex;flex-wrap:wrap;gap:24px;justify-content:center;}
+#g3-board-wrap{flex:0 0 auto;}
+#g3-board{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:300px;}
+.g3-cell{background:#fff;border:4px solid var(--blue);border-radius:16px;
+  height:90px;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;cursor:pointer;transition:all 0.2s;font-size:2.2rem;
+  font-weight:bold;color:var(--dark);}
+.g3-cell .g3-zy{font-size:0.85rem;color:#888;}
+.g3-cell:hover{background:#e0f7fa;border-color:var(--purple);}
+.g3-cell.marked{background:linear-gradient(135deg,#a855f7,#ec4899);color:#fff;
+  border-color:var(--purple);transform:scale(1.05);}
+.g3-cell.marked .g3-zy{color:rgba(255,255,255,0.8);}
+.g3-cell.bingo-cell{animation:bingoPulse 0.6s ease infinite alternate;}
+@keyframes bingoPulse{from{box-shadow:0 0 0 0 #a855f7;}to{box-shadow:0 0 0 12px rgba(168,85,247,0);}}
+#g3-side{flex:1;min-width:200px;}
+#g3-called-display{background:#fff;border-radius:16px;padding:20px;text-align:center;
+  margin-bottom:16px;min-height:100px;box-shadow:0 2px 10px rgba(0,0,0,0.1);}
+#g3-called-char{font-size:4rem;font-weight:bold;color:var(--dark);}
+#g3-called-zy{font-size:1.4rem;color:var(--purple);}
+#g3-called-list{font-size:0.85rem;color:#999;margin-top:8px;line-height:1.6;}
+#g3-controls{text-align:center;}
+
+/* ====== GAME 4 STORY ====== */
+#g4-wrap{display:flex;flex-wrap:wrap;gap:20px;}
+#g4-cards-area{flex:1;min-width:260px;}
+#g4-cards-area h3{font-size:1rem;color:#555;margin-bottom:10px;}
+#g4-slots-area{flex:1;min-width:260px;}
+#g4-slots-area h3{font-size:1rem;color:#555;margin-bottom:10px;}
+.g4-card{background:#fff;border:3px solid var(--orange);border-radius:14px;
+  padding:14px;margin-bottom:10px;cursor:grab;font-size:1rem;line-height:1.5;
+  color:var(--dark);transition:all 0.2s;user-select:none;}
+.g4-card:hover{background:#fff7ed;border-color:var(--pink);transform:translateX(4px);}
+.g4-card.selected{background:#fff7ed;border-color:var(--pink);box-shadow:0 0 0 3px var(--pink);}
+.g4-card.dragging{opacity:0.5;transform:rotate(2deg);}
+.g4-slot{background:#f9fafb;border:3px dashed #d1d5db;border-radius:14px;
+  padding:14px;margin-bottom:10px;min-height:60px;font-size:1rem;line-height:1.5;
+  color:#888;transition:all 0.2s;cursor:pointer;}
+.g4-slot.filled{background:#fff;border:3px solid var(--blue);color:var(--dark);cursor:pointer;}
+.g4-slot.correct{background:#d1fae5;border-color:var(--green);color:var(--dark);}
+.g4-slot.wrong{background:#fee2e2;border-color:var(--red);color:var(--dark);}
+.g4-slot.drag-over{background:#e0e7ff;border-color:var(--purple);}
+.slot-num{font-weight:bold;color:var(--purple);margin-right:6px;}
+#g4-controls{text-align:center;margin-top:12px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap;}
+
+/* ====== GAME 5 TRUE/FALSE ====== */
+#g5-story{background:#fff;border-radius:16px;padding:20px;margin-bottom:16px;
+  font-size:1.1rem;line-height:1.8;color:var(--dark);box-shadow:0 2px 10px rgba(0,0,0,0.08);}
+#g5-question-box{background:linear-gradient(135deg,#ede9fe,#fce7f3);border-radius:16px;
+  padding:20px;text-align:center;margin-bottom:16px;min-height:80px;
+  display:flex;align-items:center;justify-content:center;}
+#g5-question-text{font-size:1.3rem;font-weight:bold;color:var(--dark);}
+#g5-timer-wrap{background:#e5e7eb;border-radius:20px;height:12px;margin-bottom:12px;overflow:hidden;}
+#g5-timer-bar{height:100%;background:var(--orange);border-radius:20px;
+  transition:width 1s linear,background 0.5s;}
+#g5-btns{display:flex;gap:20px;justify-content:center;margin-bottom:12px;}
+.g5-tf{width:120px;height:80px;font-size:2.5rem;border:none;border-radius:20px;
+  cursor:pointer;transition:transform 0.15s,filter 0.15s;}
+.g5-tf:hover{filter:brightness(1.1);transform:scale(1.06);}
+#g5-tf-true{background:#d1fae5;color:var(--green);}
+#g5-tf-false{background:#fee2e2;color:var(--red);}
+#g5-feedback{text-align:center;font-size:1.2rem;font-weight:bold;min-height:32px;margin-bottom:8px;}
+#g5-progress{text-align:center;color:#666;font-size:0.95rem;}
+
+/* ====== GAME 6 ADVENTURE ====== */
+#g6-story-box{background:#fff;border-radius:20px;padding:28px;margin-bottom:16px;
+  box-shadow:0 4px 16px rgba(0,0,0,0.1);min-height:160px;}
+#g6-story-text{font-size:1.2rem;line-height:1.8;color:var(--dark);min-height:80px;}
+#g6-choices-wrap{display:flex;flex-direction:column;gap:12px;margin-bottom:16px;}
+.g6-choice{background:#fff;border:3px solid var(--purple);color:var(--dark);
+  border-radius:16px;padding:16px 20px;font-size:1.1rem;cursor:pointer;
+  transition:all 0.2s;text-align:left;}
+.g6-choice:hover{background:#ede9fe;border-color:var(--pink);transform:translateX(4px);}
+#g6-path-track{font-size:0.9rem;color:#999;text-align:center;margin-bottom:8px;}
+#g6-ending{display:none;background:linear-gradient(135deg,#ede9fe,#fce7f3);
+  border-radius:20px;padding:28px;text-align:center;font-size:1.2rem;line-height:1.8;}
+#g6-ending h3{font-size:1.6rem;color:var(--purple);margin-bottom:12px;}
+
+/* ====== CONFETTI ====== */
+.confetti-piece{position:fixed;width:10px;height:10px;border-radius:50%;
+  top:-20px;z-index:999;pointer-events:none;animation:confettiFall linear forwards;}
+@keyframes confettiFall{
+  0%{transform:translateY(0) rotate(0deg);opacity:1;}
+  100%{transform:translateY(110vh) rotate(720deg);opacity:0;}
+}
+
+/* ====== ANIMATIONS ====== */
+@keyframes bounce{0%,100%{transform:translateY(0);}50%{transform:translateY(-10px);}}
+@keyframes pulse{0%,100%{transform:scale(1);}50%{transform:scale(1.06);}}
+@keyframes slideIn{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+.slide-in{animation:slideIn 0.35s ease;}
+
+/* ====== MISC ====== */
+.flex-center{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;}
+.mt8{margin-top:8px;}.mt16{margin-top:16px;}.mt24{margin-top:24px;}
+.text-center{text-align:center;}
+.hidden{display:none!important;}
+@media(max-width:520px){
+  #app-header h1{font-size:1.1rem;}
+  #g3-board{width:100%;max-width:300px;}
+  #g1-char{font-size:5rem;}
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header id="app-header">
+  <h1>🎮 小二國文遊戲樂園</h1>
+  <div style="display:flex;gap:10px;align-items:center;">
+    <div id="star-counter">⭐ 0 顆星</div>
+    <button id="back-btn" onclick="goHome()">🏠 回首頁</button>
+  </div>
+</header>
+
+<!-- FEEDBACK OVERLAY -->
+<div id="feedback-overlay"></div>
+
+<!-- HOME SCREEN -->
+<div id="home-screen">
+  <div style="text-align:center;padding:10px 0 4px;">
+    <p style="color:#555;font-size:1rem;">選一個遊戲來玩吧！🎉</p>
+  </div>
+  <div class="game-grid">
+    <div class="game-card card-c1" onclick="startGame(1)">
+      <div class="card-emoji">⚡</div>
+      <h2>閃卡快答王</h2>
+      <p>看漢字選注音，快快搶答！</p>
+    </div>
+    <div class="game-card card-c2" onclick="startGame(2)">
+      <div class="card-emoji">🧩</div>
+      <h2>注音拼拼樂</h2>
+      <p>拼出正確的注音組合！</p>
+    </div>
+    <div class="game-card card-c3" onclick="startGame(3)">
+      <div class="card-emoji">🎯</div>
+      <h2>字詞賓果</h2>
+      <p>連成一線就贏了！</p>
+    </div>
+    <div class="game-card card-c4" onclick="startGame(4)">
+      <div class="card-emoji">📖</div>
+      <h2>故事拼圖大師</h2>
+      <p>把故事排成正確順序！</p>
+    </div>
+    <div class="game-card card-c5" onclick="startGame(5)">
+      <div class="card-emoji">✅</div>
+      <h2>是非判斷搶答台</h2>
+      <p>判斷句子對不對！</p>
+    </div>
+    <div class="game-card card-c6" onclick="startGame(6)">
+      <div class="card-emoji">🌟</div>
+      <h2>選擇冒險故事</h2>
+      <p>你的選擇決定故事結局！</p>
+    </div>
+  </div>
+</div>
+
+<!-- ===== GAME 1 ===== -->
+<div id="game1" class="game-screen">
+  <div class="game-title-bar">
+    <h2>⚡ 閃卡快答王</h2>
+    <div class="score-badge" id="g1-score-badge">得分：0</div>
+  </div>
+  <div id="g1-game-area">
+    <div id="g1-timer-wrap"><div id="g1-timer-bar" style="width:100%"></div></div>
+    <div id="g1-card">
+      <div id="g1-char">春</div>
+      <div id="g1-hint">（第 1 題 / 共 10 題）</div>
+    </div>
+    <div id="g1-choices"></div>
+    <div id="g1-progress"></div>
+  </div>
+  <div id="g1-final" class="hidden">
+    <div class="final-box slide-in">
+      <h3>🎉 遊戲結束！</h3>
+      <div class="stars-display" id="g1-stars"></div>
+      <div class="final-score" id="g1-final-score"></div>
+      <button class="btn btn-purple mt16" onclick="initGame1()">再玩一次 🔄</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== GAME 2 ===== -->
+<div id="game2" class="game-screen">
+  <div class="game-title-bar">
+    <h2>🧩 注音拼拼樂</h2>
+    <div class="score-badge" id="g2-score-badge">得分：0</div>
+  </div>
+  <div id="g2-game-area">
+    <div id="g2-emoji"></div>
+    <div id="g2-hint"></div>
+    <div id="g2-answer-area" onclick="g2RemoveLast()">
+      <span id="g2-answer-label" style="color:#bbb;font-size:1rem;">（點選下方注音）</span>
+    </div>
+    <div id="g2-tiles"></div>
+    <div id="g2-controls">
+      <button class="btn btn-gray" onclick="g2Clear()">清除 ✕</button>
+      <button class="btn btn-blue" onclick="g2Confirm()">確認 ✓</button>
+    </div>
+    <div id="g2-progress" class="text-center mt8" style="color:#666;font-size:0.95rem;"></div>
+  </div>
+  <div id="g2-final" class="hidden">
+    <div class="final-box slide-in">
+      <h3>🎉 全部完成！</h3>
+      <div class="stars-display" id="g2-stars"></div>
+      <div class="final-score" id="g2-final-score"></div>
+      <button class="btn btn-blue mt16" onclick="initGame2()">再玩一次 🔄</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== GAME 3 ===== -->
+<div id="game3" class="game-screen">
+  <div class="game-title-bar">
+    <h2>🎯 字詞賓果</h2>
+  </div>
+  <div id="g3-wrap">
+    <div id="g3-board-wrap">
+      <div id="g3-board"></div>
+    </div>
+    <div id="g3-side">
+      <div id="g3-called-display">
+        <div id="g3-called-char" style="color:#bbb;">？</div>
+        <div id="g3-called-zy"></div>
+      </div>
+      <div id="g3-called-list">已叫出：（尚未開始）</div>
+      <div id="g3-controls" class="mt16">
+        <button class="btn btn-green" id="g3-draw-btn" onclick="g3Draw()">🎲 抽牌</button>
+      </div>
+      <div id="g3-status" class="text-center mt16" style="font-size:1rem;color:#555;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== GAME 4 ===== -->
+<div id="game4" class="game-screen">
+  <div class="game-title-bar">
+    <h2>📖 故事拼圖大師</h2>
+    <div style="font-size:0.95rem;color:#666;margin-top:4px;">小兔子的蘿蔔🐰</div>
+  </div>
+  <div id="g4-game-area">
+    <div id="g4-wrap">
+      <div id="g4-cards-area">
+        <h3>📋 故事卡片（拖曳或點選）</h3>
+        <div id="g4-cards"></div>
+      </div>
+      <div id="g4-slots-area">
+        <h3>📌 正確順序（1→6）</h3>
+        <div id="g4-slots"></div>
+      </div>
+    </div>
+    <div id="g4-controls">
+      <button class="btn btn-gray" onclick="g4Reset()">重設 🔄</button>
+      <button class="btn btn-pink" onclick="g4Check()">檢查答案 ✓</button>
+    </div>
+  </div>
+  <div id="g4-final" class="hidden">
+    <div class="final-box slide-in">
+      <h3 id="g4-final-title"></h3>
+      <div class="stars-display" id="g4-stars"></div>
+      <div class="final-score" id="g4-final-score"></div>
+      <button class="btn btn-pink mt16" onclick="initGame4()">再玩一次 🔄</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== GAME 5 ===== -->
+<div id="game5" class="game-screen">
+  <div class="game-title-bar">
+    <h2>✅ 是非判斷搶答台</h2>
+    <div class="score-badge" id="g5-score-badge">得分：0</div>
+  </div>
+  <div id="g5-story">
+    小花最喜歡畫圖。有一天，她畫了一幅美麗的彩虹。老師看了非常高興，把她的畫貼在教室的牆上。同學們都來欣賞，誇她畫得好。小花心裡好快樂。
+  </div>
+  <div id="g5-game-area">
+    <div id="g5-timer-wrap"><div id="g5-timer-bar" style="width:100%"></div></div>
+    <div id="g5-question-box">
+      <div id="g5-question-text">準備好了嗎？</div>
+    </div>
+    <div id="g5-btns">
+      <button class="g5-tf" id="g5-tf-true" onclick="g5Answer(true)">✓</button>
+      <button class="g5-tf" id="g5-tf-false" onclick="g5Answer(false)">✗</button>
+    </div>
+    <div id="g5-feedback"></div>
+    <div id="g5-progress"></div>
+  </div>
+  <div id="g5-final" class="hidden">
+    <div class="final-box slide-in">
+      <h3>🎉 判斷完畢！</h3>
+      <div class="stars-display" id="g5-stars"></div>
+      <div class="final-score" id="g5-final-score"></div>
+      <button class="btn btn-purple mt16" onclick="initGame5()">再玩一次 🔄</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== GAME 6 ===== -->
+<div id="game6" class="game-screen">
+  <div class="game-title-bar">
+    <h2>🌟 選擇冒險故事</h2>
+  </div>
+  <div id="g6-path-track"></div>
+  <div id="g6-story-box">
+    <div id="g6-story-text"></div>
+  </div>
+  <div id="g6-choices-wrap"></div>
+  <div id="g6-ending">
+    <h3 id="g6-ending-title"></h3>
+    <div id="g6-ending-text"></div>
+    <div id="g6-path-summary" class="mt16" style="font-size:0.9rem;color:#888;"></div>
+    <button class="btn btn-yellow mt24" onclick="initGame6()">重新冒險 🔄</button>
+  </div>
+</div>
+
+<script>
+// ===================== GLOBAL =====================
+let totalStars = 0;
+function addStars(n){
+  totalStars += n;
+  document.getElementById('star-counter').textContent = '⭐ ' + totalStars + ' 顆星';
+}
+function goHome(){
+  document.querySelectorAll('.game-screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('home-screen').style.display='';
+  document.getElementById('back-btn').style.display='none';
+  clearAllTimers();
+}
+function startGame(n){
+  document.getElementById('home-screen').style.display='none';
+  document.querySelectorAll('.game-screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('game'+n).classList.add('active');
+  document.getElementById('back-btn').style.display='';
+  clearAllTimers();
+  if(n===1)initGame1();
+  else if(n===2)initGame2();
+  else if(n===3)initGame3();
+  else if(n===4)initGame4();
+  else if(n===5)initGame5();
+  else if(n===6)initGame6();
+}
+let _timers=[];
+function regTimer(id){_timers.push(id);}
+function clearAllTimers(){_timers.forEach(t=>{clearTimeout(t);clearInterval(t);});_timers=[];}
+
+function showFeedback(msg,color){
+  const el=document.getElementById('feedback-overlay');
+  el.textContent=msg;el.style.color=color;
+  el.classList.add('show');
+  const t=setTimeout(()=>el.classList.remove('show'),700);regTimer(t);
+}
+function starsHTML(n){return '⭐'.repeat(n)+'☆'.repeat(3-n);}
+function calcStars(score,max){
+  const pct=score/max;
+  if(pct>=0.8)return 3;if(pct>=0.5)return 2;return 1;
+}
+
+// ===================== CONFETTI =====================
+function launchConfetti(){
+  const colors=['#FF6B35','#4ECDC4','#A855F7','#22C55E','#EC4899','#FFD93D'];
+  for(let i=0;i<80;i++){
+    const p=document.createElement('div');
+    p.className='confetti-piece';
+    p.style.left=Math.random()*100+'vw';
+    p.style.background=colors[Math.floor(Math.random()*colors.length)];
+    p.style.width=(6+Math.random()*10)+'px';
+    p.style.height=(6+Math.random()*10)+'px';
+    p.style.borderRadius=Math.random()>0.5?'50%':'2px';
+    const dur=1.5+Math.random()*2;
+    p.style.animationDuration=dur+'s';
+    p.style.animationDelay=Math.random()*1+'s';
+    document.body.appendChild(p);
+    const t=setTimeout(()=>p.remove(),(dur+1.5)*1000);regTimer(t);
+  }
+}
+
+// ===================== GAME 1 =====================
+const g1Words=[
+  {char:'春',zy:'ㄔㄨㄣ',eg:'春天'},{char:'跑',zy:'ㄆㄠˇ',eg:'跑步'},
+  {char:'笑',zy:'ㄒㄧㄠˋ',eg:'微笑'},{char:'雨',zy:'ㄩˇ',eg:'下雨'},
+  {char:'花',zy:'ㄏㄨㄚ',eg:'花朵'},{char:'書',zy:'ㄕㄨ',eg:'書本'},
+  {char:'貓',zy:'ㄇㄠ',eg:'貓咪'},{char:'魚',zy:'ㄩˊ',eg:'小魚'},
+  {char:'樹',zy:'ㄕㄨˋ',eg:'大樹'},{char:'球',zy:'ㄑㄧㄡˊ',eg:'足球'},
+  {char:'鳥',zy:'ㄋㄧㄠˇ',eg:'小鳥'},{char:'山',zy:'ㄕㄢ',eg:'山頂'},
+  {char:'河',zy:'ㄏㄜˊ',eg:'河水'},{char:'家',zy:'ㄐㄧㄚ',eg:'回家'},
+  {char:'風',zy:'ㄈㄥ',eg:'颱風'}
+];
+let g1Q=[],g1Idx=0,g1Score=0,g1TimerInt=null,g1TimeLeft=10,g1Answered=false;
+
+function initGame1(){
+  g1Score=0;g1Idx=0;
+  g1Q=shuffle([...g1Words]).slice(0,10);
+  document.getElementById('g1-game-area').classList.remove('hidden');
+  document.getElementById('g1-final').classList.add('hidden');
+  document.getElementById('g1-score-badge').textContent='得分：0';
+  g1ShowQ();
+}
+function g1ShowQ(){
+  if(g1Idx>=10){g1End();return;}
+  g1Answered=false;
+  const w=g1Q[g1Idx];
+  document.getElementById('g1-char').textContent=w.char;
+  document.getElementById('g1-hint').textContent='（第 '+(g1Idx+1)+' 題 / 共 10 題）';
+  document.getElementById('g1-progress').textContent='例：'+w.eg;
+  // build choices
+  const others=g1Words.filter(x=>x.zy!==w.zy);
+  const wrong=shuffle(others).slice(0,3);
+  const choices=shuffle([w,...wrong]);
+  const area=document.getElementById('g1-choices');
+  area.innerHTML='';
+  choices.forEach(c=>{
+    const btn=document.createElement('button');
+    btn.className='g1-btn';btn.textContent=c.zy;
+    btn.onclick=()=>g1Pick(btn,c.zy,w.zy);
+    area.appendChild(btn);
+  });
+  // timer
+  clearInterval(g1TimerInt);
+  g1TimeLeft=10;
+  g1UpdateTimer();
+  g1TimerInt=setInterval(()=>{
+    g1TimeLeft--;g1UpdateTimer();
+    if(g1TimeLeft<=0){clearInterval(g1TimerInt);g1Timeout();}
+  },1000);
+  regTimer(g1TimerInt);
+}
+function g1UpdateTimer(){
+  const pct=(g1TimeLeft/10)*100;
+  const bar=document.getElementById('g1-timer-bar');
+  bar.style.width=pct+'%';
+  bar.style.background=g1TimeLeft<=3?'#ef4444':g1TimeLeft<=6?'#f97316':'#22c55e';
+}
+function g1Pick(btn,picked,correct){
+  if(g1Answered)return;
+  g1Answered=true;
+  clearInterval(g1TimerInt);
+  if(picked===correct){
+    btn.classList.add('correct');g1Score+=10;
+    document.getElementById('g1-score-badge').textContent='得分：'+g1Score;
+    showFeedback('✓ 正確！','#22C55E');
+  } else {
+    btn.classList.add('wrong');
+    showFeedback('✗ 加油！','#EF4444');
+    // show correct
+    document.querySelectorAll('.g1-btn').forEach(b=>{
+      if(b.textContent===correct)b.classList.add('correct');
+    });
+  }
+  const t=setTimeout(()=>{g1Idx++;g1ShowQ();},1200);regTimer(t);
+}
+function g1Timeout(){
+  if(g1Answered)return;
+  g1Answered=true;
+  const w=g1Q[g1Idx];
+  showFeedback('⏰ 時間到！','#F97316');
+  document.querySelectorAll('.g1-btn').forEach(b=>{
+    if(b.textContent===w.zy)b.classList.add('correct');
+  });
+  const t=setTimeout(()=>{g1Idx++;g1ShowQ();},1200);regTimer(t);
+}
+function g1End(){
+  clearInterval(g1TimerInt);
+  document.getElementById('g1-game-area').classList.add('hidden');
+  document.getElementById('g1-final').classList.remove('hidden');
+  const stars=calcStars(g1Score,100);
+  document.getElementById('g1-stars').textContent=starsHTML(stars);
+  document.getElementById('g1-final-score').textContent='得分：'+g1Score+' / 100';
+  addStars(stars);
+  if(stars>=2)launchConfetti();
+}
+
+// ===================== GAME 2 =====================
+const g2Words=[
+  {char:'貓',zy:'ㄇㄠ',emoji:'🐱',hint:'一種寵物'},
+  {char:'魚',zy:'ㄩˊ',emoji:'🐟',hint:'在水裡游泳'},
+  {char:'山',zy:'ㄕㄢ',emoji:'⛰️',hint:'很高很大的地形'},
+  {char:'書',zy:'ㄕㄨ',emoji:'📚',hint:'可以閱讀的東西'},
+  {char:'車',zy:'ㄔㄜ',emoji:'🚗',hint:'在路上跑的交通工具'},
+  {char:'花',zy:'ㄏㄨㄚ',emoji:'🌸',hint:'美麗有香味的植物'},
+  {char:'鳥',zy:'ㄋㄧㄠˇ',emoji:'🐦',hint:'在天上飛的動物'},
+  {char:'雨',zy:'ㄩˇ',emoji:'🌧️',hint:'從天上落下來的水'}
+];
+// All zhuyin parts pool
+const g2AllParts=['ㄇ','ㄠ','ㄩ','ˊ','ㄕ','ㄢ','ㄕㄨ','ㄔ','ㄜ','ㄏ','ㄨㄚ','ㄋ','ㄧㄠ','ˇ','ˋ','ㄈ','ㄥ','ㄑ','ㄧ','ㄡ'];
+let g2Idx=0,g2Score=0,g2Selected=[],g2Q=[],g2Tiles=[];
+
+function initGame2(){
+  g2Score=0;g2Idx=0;
+  g2Q=shuffle([...g2Words]).slice(0,8);
+  document.getElementById('g2-game-area').classList.remove('hidden');
+  document.getElementById('g2-final').classList.add('hidden');
+  document.getElementById('g2-score-badge').textContent='得分：0';
+  g2ShowQ();
+}
+function g2ShowQ(){
+  if(g2Idx>=8){g2End();return;}
+  g2Selected=[];
+  const w=g2Q[g2Idx];
+  document.getElementById('g2-emoji').textContent=w.emoji;
+  document.getElementById('g2-hint').textContent='提示：'+w.hint+'（'+w.char+'）';
+  document.getElementById('g2-progress').textContent='第 '+(g2Idx+1)+' 題 / 共 8 題';
+  // split answer into individual characters
+  const answerParts=w.zy.split('');
+  // extra decoys
+  const decoys=shuffle(g2AllParts.filter(p=>!answerParts.includes(p))).slice(0,3);
+  g2Tiles=shuffle([...answerParts,...decoys]);
+  renderG2Tiles();
+  renderG2Answer();
+}
+function renderG2Tiles(){
+  const area=document.getElementById('g2-tiles');
+  area.innerHTML='';
+  g2Tiles.forEach((t,i)=>{
+    const span=document.createElement('span');
+    span.className='g2-tile'+(g2Selected.includes(i)?' used':'');
+    span.textContent=t;
+    span.dataset.idx=i;
+    span.onclick=()=>g2AddTile(i);
+    area.appendChild(span);
+  });
+}
+function renderG2Answer(){
+  const area=document.getElementById('g2-answer-area');
+  area.innerHTML='';
+  if(g2Selected.length===0){
+    const lbl=document.createElement('span');
+    lbl.id='g2-answer-label';lbl.style.color='#bbb';lbl.style.fontSize='1rem';
+    lbl.textContent='（點選下方注音）';
+    area.appendChild(lbl);
+    return;
+  }
+  g2Selected.forEach((idx)=>{
+    const sp=document.createElement('span');
+    sp.textContent=g2Tiles[idx];
+    area.appendChild(sp);
+  });
+}
+function g2AddTile(i){
+  if(g2Selected.includes(i))return;
+  g2Selected.push(i);
+  renderG2Tiles();renderG2Answer();
+}
+function g2RemoveLast(){
+  if(g2Selected.length===0)return;
+  g2Selected.pop();
+  renderG2Tiles();renderG2Answer();
+}
+function g2Clear(){g2Selected=[];renderG2Tiles();renderG2Answer();}
+function g2Confirm(){
+  const w=g2Q[g2Idx];
+  const ans=g2Selected.map(i=>g2Tiles[i]).join('');
+  if(ans===w.zy){
+    g2Score+=10;
+    document.getElementById('g2-score-badge').textContent='得分：'+g2Score;
+    showFeedback('✓ 答對了！','#22C55E');
+    const t=setTimeout(()=>{g2Idx++;g2ShowQ();},900);regTimer(t);
+  } else {
+    showFeedback('✗ 再試試！','#EF4444');
+    document.getElementById('g2-answer-area').style.animation='none';
+    document.getElementById('g2-answer-area').style.border='3px dashed #ef4444';
+    const t=setTimeout(()=>{
+      document.getElementById('g2-answer-area').style.border='3px dashed #a855f7';
+    },600);regTimer(t);
+  }
+}
+function g2End(){
+  document.getElementById('g2-game-area').classList.add('hidden');
+  document.getElementById('g2-final').classList.remove('hidden');
+  const stars=calcStars(g2Score,80);
+  document.getElementById('g2-stars').textContent=starsHTML(stars);
+  document.getElementById('g2-final-score').textContent='得分：'+g2Score+' / 80';
+  addStars(stars);
+  if(stars>=2)launchConfetti();
+}
+
+// ===================== GAME 3 =====================
+const g3Data=[
+  {char:'春',zy:'ㄔㄨㄣ'},{char:'花',zy:'ㄏㄨㄚ'},{char:'山',zy:'ㄕㄢ'},
+  {char:'河',zy:'ㄏㄜˊ'},{char:'魚',zy:'ㄩˊ'},{char:'鳥',zy:'ㄋㄧㄠˇ'},
+  {char:'書',zy:'ㄕㄨ'},{char:'家',zy:'ㄐㄧㄚ'},{char:'球',zy:'ㄑㄧㄡˊ'}
+];
+let g3Board=[],g3Marked=[],g3CalledSet=new Set(),g3CalledList=[],g3ShowingCall=false;
+
+function initGame3(){
+  g3Marked=Array(9).fill(false);
+  g3CalledSet=new Set();g3CalledList=[];g3ShowingCall=false;
+  g3Board=shuffle([...g3Data]);
+  renderG3Board();
+  document.getElementById('g3-called-char').textContent='？';
+  document.getElementById('g3-called-char').style.color='#bbb';
+  document.getElementById('g3-called-zy').textContent='';
+  document.getElementById('g3-called-list').textContent='已叫出：（尚未開始）';
+  document.getElementById('g3-status').textContent='';
+  document.getElementById('g3-draw-btn').disabled=false;
+  document.getElementById('g3-draw-btn').textContent='🎲 抽牌';
+}
+function renderG3Board(){
+  const board=document.getElementById('g3-board');
+  board.innerHTML='';
+  g3Board.forEach((w,i)=>{
+    const cell=document.createElement('div');
+    cell.className='g3-cell'+(g3Marked[i]?' marked':'');
+    cell.innerHTML='<span>'+w.char+'</span><span class="g3-zy">'+w.zy+'</span>';
+    cell.onclick=()=>g3MarkCell(i);
+    board.appendChild(cell);
+  });
+}
+function g3MarkCell(i){
+  if(!g3CalledSet.has(g3Board[i].char)){
+    document.getElementById('g3-status').textContent='⚠️ 這個字還沒被叫到喔！';
+    return;
+  }
+  if(g3Marked[i])return;
+  g3Marked[i]=true;
+  renderG3Board();
+  checkG3Bingo();
+}
+function g3Draw(){
+  if(g3ShowingCall)return;
+  const remaining=g3Data.filter(w=>!g3CalledSet.has(w.char));
+  if(remaining.length===0){
+    document.getElementById('g3-status').textContent='所有字都叫完了！';
+    return;
+  }
+  const w=remaining[Math.floor(Math.random()*remaining.length)];
+  g3CalledSet.add(w.char);g3CalledList.push(w.char);
+  g3ShowingCall=true;
+  document.getElementById('g3-called-char').textContent=w.char;
+  document.getElementById('g3-called-char').style.color='var(--dark)';
+  document.getElementById('g3-called-zy').textContent=w.zy;
+  document.getElementById('g3-called-list').textContent='已叫出：'+g3CalledList.join('、');
+  document.getElementById('g3-status').textContent='找找看你的格子裡有沒有「'+w.char+'」！';
+  const t=setTimeout(()=>{g3ShowingCall=false;},2000);regTimer(t);
+}
+function checkG3Bingo(){
+  const m=g3Marked;
+  const lines=[
+    [0,1,2],[3,4,5],[6,7,8],
+    [0,3,6],[1,4,7],[2,5,8],
+    [0,4,8],[2,4,6]
+  ];
+  for(const line of lines){
+    if(line.every(i=>m[i])){
+      // highlight winning cells
+      const cells=document.querySelectorAll('.g3-cell');
+      line.forEach(i=>cells[i].classList.add('bingo-cell'));
+      document.getElementById('g3-status').textContent='🎉 賓果！你贏了！';
+      document.getElementById('g3-draw-btn').disabled=true;
+      launchConfetti();
+      addStars(3);
+      return true;
+    }
+  }
+  return false;
+}
+
+// ===================== GAME 4 =====================
+const g4Story=[
+  {id:'B',text:'有一天，小兔子採了一籃紅蘿蔔。'},
+  {id:'D',text:'小兔子把籃子放在草地上，跑去玩。'},
+  {id:'E',text:'一陣風吹來，把蘿蔔全吹走了。'},
+  {id:'A',text:'小兔子發現籃子空了，傷心地哭起來。'},
+  {id:'F',text:'媽媽說：「東西要放在安全的地方喔！」'},
+  {id:'C',text:'從那以後，小兔子學會把東西放好。'}
+];
+const g4Correct=['B','D','E','A','F','C'];
+let g4Cards=[],g4Slots=Array(6).fill(null),g4SelectedCard=null,g4DragCard=null;
+
+function initGame4(){
+  g4Cards=shuffle([...g4Story]);
+  g4Slots=Array(6).fill(null);
+  g4SelectedCard=null;
+  document.getElementById('g4-game-area').classList.remove('hidden');
+  document.getElementById('g4-final').classList.add('hidden');
+  renderG4();
+}
+function renderG4(){
+  renderG4Cards();renderG4Slots();
+}
+function renderG4Cards(){
+  const area=document.getElementById('g4-cards');
+  area.innerHTML='';
+  g4Cards.forEach((card,ci)=>{
+    // check if already placed
+    if(g4Slots.includes(card.id))return;
+    const div=document.createElement('div');
+    div.className='g4-card'+(g4SelectedCard===ci?' selected':'');
+    div.textContent=card.text;
+    div.dataset.ci=ci;
+    div.draggable=true;
+    div.onclick=()=>g4CardClick(ci);
+    div.ondragstart=(e)=>{g4DragCard=ci;div.classList.add('dragging');};
+    div.ondragend=()=>div.classList.remove('dragging');
+    area.appendChild(div);
+  });
+}
+function renderG4Slots(){
+  const area=document.getElementById('g4-slots');
+  area.innerHTML='';
+  for(let i=0;i<6;i++){
+    const div=document.createElement('div');
+    const filled=g4Slots[i];
+    div.className='g4-slot'+(filled?' filled':'');
+    if(filled){
+      const card=g4Story.find(c=>c.id===filled);
+      div.innerHTML='<span class="slot-num">'+(i+1)+'.</span>'+card.text;
+      div.onclick=()=>g4SlotRemove(i);
+    } else {
+      div.innerHTML='<span class="slot-num">'+(i+1)+'.</span><span style="color:#bbb;">（拖曳或點選卡片放這裡）</span>';
+      div.onclick=()=>g4SlotClick(i);
+    }
+    div.ondragover=(e)=>{e.preventDefault();div.classList.add('drag-over');};
+    div.ondragleave=()=>div.classList.remove('drag-over');
+    div.ondrop=(e)=>{e.preventDefault();div.classList.remove('drag-over');g4DropOnSlot(i);};
+    area.appendChild(div);
+  }
+}
+function g4CardClick(ci){
+  if(g4SelectedCard===ci){g4SelectedCard=null;}
+  else{g4SelectedCard=ci;}
+  renderG4Cards();
+}
+function g4SlotClick(si){
+  if(g4SelectedCard===null)return;
+  const card=g4Cards[g4SelectedCard];
+  // remove from other slots if re-placed
+  g4Slots=g4Slots.map(s=>s===card.id?null:s);
+  g4Slots[si]=card.id;
+  g4SelectedCard=null;
+  renderG4();
+}
+function g4SlotRemove(si){
+  g4Slots[si]=null;renderG4();
+}
+function g4DropOnSlot(si){
+  if(g4DragCard===null)return;
+  const card=g4Cards[g4DragCard];
+  g4Slots=g4Slots.map(s=>s===card.id?null:s);
+  g4Slots[si]=card.id;
+  g4DragCard=null;
+  renderG4();
+}
+function g4Reset(){g4Cards=shuffle([...g4Story]);g4Slots=Array(6).fill(null);g4SelectedCard=null;renderG4();}
+function g4Check(){
+  let correct=0;
+  const slotEls=document.querySelectorAll('.g4-slot');
+  g4Slots.forEach((id,i)=>{
+    if(!id)return;
+    if(id===g4Correct[i]){correct++;slotEls[i].classList.add('correct');}
+    else{slotEls[i].classList.add('wrong');}
+  });
+  const filled=g4Slots.filter(Boolean).length;
+  if(filled<6){showFeedback('還有空位！','#F97316');return;}
+  const t=setTimeout(()=>{
+    document.getElementById('g4-game-area').classList.add('hidden');
+    document.getElementById('g4-final').classList.remove('hidden');
+    const stars=calcStars(correct,6);
+    document.getElementById('g4-stars').textContent=starsHTML(stars);
+    document.getElementById('g4-final-title').textContent=correct===6?'🎉 全對了！':'💪 繼續加油！';
+    document.getElementById('g4-final-score').textContent='答對 '+correct+' / 6 個';
+    addStars(stars);
+    if(stars>=2)launchConfetti();
+  },1200);regTimer(t);
+}
+
+// ===================== GAME 5 =====================
+const g5Qs=[
+  {text:'「小花最喜歡唱歌。」',answer:false},
+  {text:'「老師把小花的畫貼在牆上。」',answer:true},
+  {text:'「同學們不喜歡小花的畫。」',answer:false},
+  {text:'「小花心裡覺得很快樂。」',answer:true},
+  {text:'「小花畫了一幅花園的圖。」',answer:false},
+  {text:'「老師看了小花的畫很高興。」',answer:true}
+];
+let g5Idx=0,g5Score=0,g5TimerInt=null,g5TimeLeft=5,g5Answered=false;
+
+function initGame5(){
+  g5Idx=0;g5Score=0;g5Answered=false;
+  document.getElementById('g5-game-area').classList.remove('hidden');
+  document.getElementById('g5-final').classList.add('hidden');
+  document.getElementById('g5-score-badge').textContent='得分：0';
+  document.getElementById('g5-feedback').textContent='';
+  g5ShowQ();
+}
+function g5ShowQ(){
+  if(g5Idx>=g5Qs.length){g5End();return;}
+  g5Answered=false;
+  const q=g5Qs[g5Idx];
+  document.getElementById('g5-question-text').textContent=q.text;
+  document.getElementById('g5-progress').textContent='第 '+(g5Idx+1)+' 題 / 共 '+g5Qs.length+' 題';
+  document.getElementById('g5-feedback').textContent='';
+  document.getElementById('g5-tf-true').disabled=false;
+  document.getElementById('g5-tf-false').disabled=false;
+  clearInterval(g5TimerInt);
+  g5TimeLeft=5;g5UpdateTimer();
+  g5TimerInt=setInterval(()=>{
+    g5TimeLeft--;g5UpdateTimer();
+    if(g5TimeLeft<=0){clearInterval(g5TimerInt);g5Timeout();}
+  },1000);
+  regTimer(g5TimerInt);
+}
+function g5UpdateTimer(){
+  const pct=(g5TimeLeft/5)*100;
+  const bar=document.getElementById('g5-timer-bar');
+  bar.style.width=pct+'%';
+  bar.style.background=g5TimeLeft<=2?'#ef4444':'#f97316';
+}
+function g5Answer(val){
+  if(g5Answered)return;
+  g5Answered=true;
+  clearInterval(g5TimerInt);
+  document.getElementById('g5-tf-true').disabled=true;
+  document.getElementById('g5-tf-false').disabled=true;
+  const q=g5Qs[g5Idx];
+  if(val===q.answer){
+    g5Score+=10;
+    document.getElementById('g5-score-badge').textContent='得分：'+g5Score;
+    document.getElementById('g5-feedback').textContent='✓ 答對了！';
+    document.getElementById('g5-feedback').style.color='var(--green)';
+    showFeedback('✓','#22C55E');
+  } else {
+    document.getElementById('g5-feedback').textContent='✗ 答錯了！正確答案：'+(q.answer?'對 ✓':'錯 ✗');
+    document.getElementById('g5-feedback').style.color='var(--red)';
+    showFeedback('✗','#EF4444');
+  }
+  const t=setTimeout(()=>{g5Idx++;g5ShowQ();},1400);regTimer(t);
+}
+function g5Timeout(){
+  if(g5Answered)return;
+  g5Answered=true;
+  const q=g5Qs[g5Idx];
+  document.getElementById('g5-tf-true').disabled=true;
+  document.getElementById('g5-tf-false').disabled=true;
+  document.getElementById('g5-feedback').textContent='⏰ 時間到！正確答案：'+(q.answer?'對 ✓':'錯 ✗');
+  document.getElementById('g5-feedback').style.color='var(--orange)';
+  showFeedback('⏰','#F97316');
+  const t=setTimeout(()=>{g5Idx++;g5ShowQ();},1400);regTimer(t);
+}
+function g5End(){
+  clearInterval(g5TimerInt);
+  document.getElementById('g5-game-area').classList.add('hidden');
+  document.getElementById('g5-final').classList.remove('hidden');
+  const stars=calcStars(g5Score,60);
+  document.getElementById('g5-stars').textContent=starsHTML(stars);
+  document.getElementById('g5-final-score').textContent='得分：'+g5Score+' / 60';
+  addStars(stars);
+  if(stars>=2)launchConfetti();
+}
+
+// ===================== GAME 6 =====================
+const g6Tree={
+  id:'start',
+  text:'小熊在森林裡迷路了，肚子好餓。他看見前方有兩條路……',
+  choices:[
+    {label:'🍎 走進有香甜果實的果園',
+     next:{id:'A',
+       text:'果園裡有好多蘋果和草莓！小熊吃得肚子好圓。這時，兔子阿姨出現了，問：「小熊，你是迷路了嗎？」',
+       choices:[
+         {label:'😊 點頭說：「對，我不知道怎麼回家……」',
+          next:{id:'end_A1',ending:true,
+            title:'🎉 結局：溫暖的回家',
+            text:'兔子阿姨笑著說：「我帶你回去吧！」她拿出地圖，帶小熊走回了家。媽媽看到小熊，開心地抱住他說：「你回來了！」你得到了新朋友兔子阿姨！🌟'}},
+         {label:'🏃 搖頭說：「沒事，我自己找路！」',
+          next:{id:'end_A2',ending:true,
+            title:'🌙 結局：靠自己的力量',
+            text:'小熊走了好久好久，天黑了還是找不到路。最後，他只好坐下來等，幸好一隻螢火蟲出現，照亮了回家的路。勇敢的小熊最終也找到了家！✨'}}
+       ]}},
+    {label:'🦋 跟著一隻蝴蝶飛去的方向走',
+     next:{id:'B',
+       text:'蝴蝶帶小熊穿過美麗的花叢，飛到了一條清澈的小河邊。河邊有一隻青蛙正在唱歌。青蛙問：「小熊，你要去哪裡？」',
+       choices:[
+         {label:'🏠 說：「我要回家，但我迷路了……」',
+          next:{id:'end_B1',ending:true,
+            title:'💧 結局：跟著河流回家',
+            text:'青蛙說：「我知道！沿著這條河走就能到村子！」小熊謝謝青蛙，沿著河水走，果然看到了熟悉的大樹，回到了家！大自然是最好的嚮導！🌿'}},
+         {label:'🎵 說：「我想先聽你唱歌！」',
+          next:{id:'end_B2',ending:true,
+            title:'🎶 結局：音樂帶路',
+            text:'青蛙唱了一首美妙的歌，小熊高興地跳起舞來。跳著跳著，竟然發現這個地方他認識！原來家就在旁邊！開心地回家，還學會了一首新歌！🎵'}}
+       ]}}
+  ]
+};
+
+let g6CurrentNode=null,g6PathLabels=[],g6TypeTimer=null;
+
+function initGame6(){
+  g6PathLabels=[];
+  document.getElementById('g6-ending').style.display='none';
+  document.getElementById('g6-story-box').style.display='';
+  document.getElementById('g6-choices-wrap').style.display='';
+  g6GoTo(g6Tree);
+}
+function g6GoTo(node){
+  g6CurrentNode=node;
+  const wrap=document.getElementById('g6-choices-wrap');
+  wrap.innerHTML='';
+  document.getElementById('g6-path-track').textContent=g6PathLabels.length?'路徑：'+g6PathLabels.join(' → '):'';
+  if(node.ending){
+    // show ending
+    clearTimeout(g6TypeTimer);
+    document.getElementById('g6-story-box').style.display='none';
+    document.getElementById('g6-choices-wrap').style.display='none';
+    document.getElementById('g6-ending').style.display='block';
+    document.getElementById('g6-ending-title').textContent=node.title;
+    document.getElementById('g6-ending-text').textContent=node.text;
+    document.getElementById('g6-path-summary').textContent='你的選擇：'+g6PathLabels.join(' → ');
+    launchConfetti();addStars(3);
+    return;
+  }
+  g6Typewrite(node.text,()=>{
+    if(node.choices){
+      wrap.innerHTML='';
+      node.choices.forEach(c=>{
+        const btn=document.createElement('button');
+        btn.className='g6-choice';
+        btn.textContent=c.label;
+        btn.onclick=()=>{
+          g6PathLabels.push(c.label.split(' ').slice(0,3).join(' '));
+          g6GoTo(c.next);
+        };
+        wrap.appendChild(btn);
+      });
+    }
+  });
+}
+function g6Typewrite(text,cb){
+  const el=document.getElementById('g6-story-text');
+  el.textContent='';
+  let i=0;
+  clearTimeout(g6TypeTimer);
+  function type(){
+    if(i<text.length){el.textContent+=text[i++];g6TypeTimer=setTimeout(type,30);}
+    else if(cb)cb();
+  }
+  type();
+}
+
+// ===================== UTILITIES =====================
+function shuffle(arr){
+  for(let i=arr.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [arr[i],arr[j]]=[arr[j],arr[i]];
+  }
+  return arr;
+}
+</script>
+</body>
+</html>
